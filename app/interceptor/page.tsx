@@ -64,8 +64,15 @@ export default function InterceptorPage() {
   }, []);
 
   const redirectToSite = (domain: string) => {
+    // ── Security: Basic validation to prevent Open Redirects or javascript: XSS ──
+    if (!domain || domain.includes('javascript:') || domain.includes('data:')) {
+      console.warn('Invalid redirect domain blocked:', domain);
+      return;
+    }
+
     setRedirecting(true);
     const url = domain.startsWith('http') ? domain : `https://${domain}`;
+    
     // Small delay so the user sees "Session ended" transition
     setTimeout(() => {
       window.location.replace(url);
