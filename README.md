@@ -150,6 +150,14 @@ Munshin requires the following permissions in `manifest.json`:
 
 ---
 
+## 🛡️ Security & Code Audit
+
+Munshin has undergone a rigorous, professional security and architecture audit to ensure the safety and robustness of the extension. A comprehensive analysis covering Chrome Extension specific vulnerabilities (like Open Redirects, DOM XSS, and Tab Bombing) as well as code maintainability has been conducted.
+
+Please see the [Security_Review.md](Security_Review.md) file in the root directory for the full report, findings, and the prioritized action plan.
+
+---
+
 ## 🐛 Troubleshooting Development
 
 ### The extension UI is blank or broken after building
