@@ -51,10 +51,16 @@ async function completeSession(natural = true) {
     sessionHistory: history.slice(0, 100) // Keep last 100 sessions
   });
 
-  // Reopen tabs
+  // Reopen tabs with hibernation to prevent memory spikes
   if (savedTabs && savedTabs.length > 0) {
     for (const tab of savedTabs) {
-      if (tab.url) chrome.tabs.create({ url: tab.url, active: false });
+      if (tab.url) {
+        chrome.tabs.create({ url: tab.url, active: false }, (newTab) => {
+          if (newTab && newTab.id) {
+            chrome.tabs.discard(newTab.id).catch(() => {}); 
+          }
+        });
+      }
     }
   }
 
@@ -124,7 +130,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     chrome.storage.local.get(['savedTabs'], async (result) => {
       if (result.savedTabs && result.savedTabs.length > 0) {
         for (const tab of result.savedTabs) {
-          if (tab.url) await chrome.tabs.create({ url: tab.url, active: false });
+          if (tab.url) {
+            chrome.tabs.create({ url: tab.url, active: false }, (newTab) => {
+              if (newTab && newTab.id) {
+                chrome.tabs.discard(newTab.id).catch(() => {});
+              }
+            });
+          }
         }
       }
       await chrome.storage.local.set({ sessionActive: false, sessionJustCompleted: false, savedTabs: [] });
