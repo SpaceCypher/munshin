@@ -94,6 +94,12 @@ async function completeSession(natural = true) {
 
 // ── Message Listener ──
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  // ── Security: Ensure messages come from our own extension context ──
+  if (sender.id !== chrome.runtime.id) {
+    console.warn('Blocked unauthorized message from:', sender.id);
+    return;
+  }
+
   if (request.action === 'startSession') {
     startSession(request.tabsToKeep, request.durationMinutes).then(sendResponse);
     return true;
