@@ -165,10 +165,14 @@ async function startSession(tabsToKeepIds, durationMinutes) {
   chrome.action.setBadgeText({ text: 'LIVE' });
   chrome.action.setBadgeBackgroundColor({ color: '#C8834A' });
 
-  // Close unneeded tabs
+  // Close unneeded tabs — wrap in try/catch to prevent race conditions from breaking session start
   const tabIdsToClose = tabsToSave.map(t => t.id).filter(id => id !== undefined);
   if (tabIdsToClose.length > 0) {
-    await chrome.tabs.remove(tabIdsToClose);
+    try {
+      await chrome.tabs.remove(tabIdsToClose);
+    } catch (err) {
+      console.warn('Failed to close some tabs (they may have already been closed):', err);
+    }
   }
 
   // Block distracting sites — redirect includes the blocked domain as a query param
