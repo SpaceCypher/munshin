@@ -21,10 +21,12 @@ function showToast(tabCount) {
   wrapper.innerHTML = `
     <style>
       .toast {
-        background: #E8E2D9;
-        border-radius: 18px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-        border: 1px solid rgba(120,80,50,0.1);
+        background: rgba(232, 226, 217, 0.92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+        border: 1px solid rgba(200, 160, 120, 0.25);
         width: 320px;
         overflow: hidden;
         animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
