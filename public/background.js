@@ -7,7 +7,18 @@ chrome.runtime.onInstalled.addListener(() => {
     blockedCount: 0,
     startTime: null,
     durationMinutes: 25,
-    sessionHistory: []
+    sessionHistory: [],
+    blockedSites: [
+      { id: 1, domain: 'reddit.com' },
+      { id: 2, domain: 'twitter.com' },
+      { id: 3, domain: 'x.com' },
+      { id: 4, domain: 'facebook.com' },
+      { id: 5, domain: 'instagram.com' },
+      { id: 7, domain: 'tiktok.com' },
+      { id: 8, domain: 'linkedin.com' },
+      { id: 9, domain: 'hacker-news.firebaseapp.com' },
+      { id: 10, domain: 'news.ycombinator.com' }
+    ]
   });
   chrome.action.setBadgeText({ text: '' });
 });
