@@ -129,8 +129,11 @@ export default function InterceptorPage() {
         <h1 className="text-[32px] font-semibold text-[#3D2B1F] tracking-tight mb-2">
           {blockedDomain}
         </h1>
-        <p className="text-[16px] text-[#8C7A6B] mb-10">
+        <p className="text-[16px] text-[#8C7A6B] mb-2">
           is outside your session workspace.
+        </p>
+        <p className="text-[10px] text-[#B5A090] mb-10 bg-[#F0E9DC] px-2 py-1 rounded-[6px]">
+          Part of your custom blocklist
         </p>
 
         <div className="mb-10 flex flex-col items-center">
