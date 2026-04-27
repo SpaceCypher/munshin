@@ -33,6 +33,8 @@ export default function PopupPage() {
   const [blockedCount, setBlockedCount] = useState(0);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [keptTabDomains, setKeptTabDomains] = useState<string[]>([]);
+  const [blockedSites, setBlockedSites] = useState<{id: number, domain: string}[]>([]);
+  const [newSite, setNewSite] = useState('');
 
   // Timer state
   const [timeLeftStr, setTimeLeftStr] = useState<string>('25:00');
@@ -86,7 +88,7 @@ export default function PopupPage() {
     setLoading(true);
     const storage = await chromeApi.getStorage([
       'sessionActive', 'sessionJustCompleted', 'savedTabs',
-      'durationMinutes', 'blockedCount', 'startTime', 'sessionHistory', 'keptTabDomains'
+      'durationMinutes', 'blockedCount', 'startTime', 'sessionHistory', 'keptTabDomains', 'blockedSites'
     ]);
 
     setSessionActive(!!storage.sessionActive);
@@ -104,6 +106,7 @@ export default function PopupPage() {
     if (storage.startTime) setStartTime(storage.startTime);
     if (storage.sessionHistory) setSessionHistory(storage.sessionHistory);
     if (storage.keptTabDomains) setKeptTabDomains(storage.keptTabDomains);
+    if (storage.blockedSites) setBlockedSites(storage.blockedSites);
 
     if (!storage.sessionActive && !storage.sessionJustCompleted) {
       const currentTabs = await chromeApi.getTabs();
@@ -145,6 +148,19 @@ export default function PopupPage() {
     } catch (e) {
       console.error('Failed to end session:', e);
     }
+  };
+
+  const addSite = () => {
+    if (!newSite) return;
+    const clean = newSite.replace(/https?:\/\//, '').split('/')[0].trim();
+    if (!clean) return;
+    // Check if already exists
+    if (blockedSites.some(s => s.domain === clean)) return;
+    const id = blockedSites.length > 0 ? Math.max(...blockedSites.map(s => s.id)) + 1 : 1;
+    const updated = [...blockedSites, { id, domain: clean }];
+    setBlockedSites(updated);
+    chromeApi.setStorage({ blockedSites: updated });
+    setNewSite('');
   };
 
   const startNewSession = async () => {
@@ -381,6 +397,46 @@ export default function PopupPage() {
                           <span className="text-[11px] text-[#8C7A6B]">min</span>
                         </div>
                       )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[rgba(120,80,50,0.1)]">
+                    <label className="text-[11px] font-semibold text-[#8C7A6B] block mb-2">Blocked Domains</label>
+                    <div className="space-y-2 mb-3 max-h-[160px] overflow-y-auto">
+                      {blockedSites.length === 0 && (
+                        <p className="text-[10px] text-[#B5A090] italic py-2">No custom domains added.</p>
+                      )}
+                      {blockedSites.map(site => (
+                        <div key={site.id} className="flex items-center justify-between bg-white/50 px-3 py-2 rounded-[9px] border border-[rgba(120,80,50,0.1)] text-[11px]">
+                          <span className="truncate">{site.domain}</span>
+                          <button 
+                            onClick={() => {
+                              const updated = blockedSites.filter(s => s.id !== site.id);
+                              setBlockedSites(updated);
+                              chromeApi.setStorage({ blockedSites: updated });
+                            }}
+                            className="text-[#B5A090] hover:text-[#E24B4A] transition-colors"
+                          >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <input 
+                        type="text"
+                        value={newSite}
+                        onChange={e => setNewSite(e.target.value)}
+                        placeholder="Add (e.g. youtube.com)"
+                        className="flex-1 bg-white/50 border border-[rgba(120,80,50,0.12)] rounded-[9px] px-3 py-1.5 text-[11px] text-[#3D2B1F] placeholder:text-[#B5A090]"
+                        onKeyDown={e => e.key === 'Enter' && addSite()}
+                      />
+                      <button 
+                        onClick={addSite}
+                        className="bg-[#C8834A] text-white px-3 py-1.5 rounded-[9px] text-[11px] font-medium shadow-sm hover:opacity-90"
+                      >
+                        Add
+                      </button>
                     </div>
                   </div>
                   <div className="pt-2 border-t border-[rgba(120,80,50,0.1)]">
