@@ -76,9 +76,13 @@ async function completeSession(natural = true) {
   }
 
   // Clear all blocking rules
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  });
+  const { blockedSites } = await chrome.storage.local.get(['blockedSites']);
+  const ruleIds = (blockedSites || []).map(s => s.id);
+  if (ruleIds.length > 0) {
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: ruleIds
+    });
+  }
 
   // Notify the active tab to show the on-screen alert
   try {
@@ -186,38 +190,31 @@ async function startSession(tabsToKeepIds, durationMinutes) {
     }
   }
 
-  // Block distracting sites — redirect includes the blocked domain as a query param
-  const blockedSites = [
-    { id: 1, domain: 'reddit.com' },
-    { id: 2, domain: 'twitter.com' },
-    { id: 3, domain: 'x.com' },
-    { id: 4, domain: 'facebook.com' },
-    { id: 5, domain: 'instagram.com' },
-    { id: 7, domain: 'tiktok.com' },
-    { id: 8, domain: 'linkedin.com' },
-    { id: 9, domain: 'hacker-news.firebaseapp.com' },
-    { id: 10, domain: 'news.ycombinator.com' }
-  ];
-
+  // Block distracting sites from storage
+  const { blockedSites } = await chrome.storage.local.get(['blockedSites']);
+  const sitesToBlock = blockedSites || [];
+  
   const totalMs = durationMinutes * 60 * 1000;
 
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: blockedSites.map(s => s.id),
-    addRules: blockedSites.map(site => ({
-      id: site.id,
-      priority: 1,
-      action: {
-        type: 'redirect',
-        redirect: {
-          extensionPath: `/interceptor.html?blocked=${site.domain}&remaining=${Math.floor(totalMs / 1000)}`
+  if (sitesToBlock.length > 0) {
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: sitesToBlock.map(s => s.id),
+      addRules: sitesToBlock.map(site => ({
+        id: site.id,
+        priority: 1,
+        action: {
+          type: 'redirect',
+          redirect: {
+            extensionPath: `/interceptor.html?blocked=${site.domain}&remaining=${Math.floor(totalMs / 1000)}`
+          }
+        },
+        condition: {
+          urlFilter: site.domain,
+          resourceTypes: ['main_frame']
         }
-      },
-      condition: {
-        urlFilter: site.domain,
-        resourceTypes: ['main_frame']
-      }
-    }))
-  });
+      }))
+    });
+  }
 
   return { success: true };
 }
