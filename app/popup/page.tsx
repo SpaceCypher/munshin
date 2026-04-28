@@ -563,8 +563,15 @@ export default function PopupPage() {
                   type="number"
                   min="1"
                   max="1440"
-                  value={customMinutes}
-                  onChange={(e) => setCustomMinutes(Math.max(1, Math.min(1440, Number(e.target.value))))}
+                  value={customMinutes || ''}
+                  onChange={(e) => {
+                    const val = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
+                    if (!isNaN(val)) setCustomMinutes(val);
+                  }}
+                  onBlur={() => {
+                    const bounded = Math.max(1, Math.min(1440, customMinutes || 25));
+                    setCustomMinutes(bounded);
+                  }}
                   className="flex-1 bg-[#F5F0E8] border border-[rgba(120,80,50,0.12)] rounded-[9px] px-2.5 py-2 text-[11px] text-[#3D2B1F]"
                   placeholder="Enter minutes..."
                   autoFocus
