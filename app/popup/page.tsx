@@ -48,15 +48,17 @@ export default function PopupPage() {
     loadState();
   }, []);
 
-  // Poll storage every 5s so blockedCount updates in real time
+  // Listen for storage changes in real time (more efficient than polling)
   useEffect(() => {
-    if (!sessionActive) return;
-    const poll = setInterval(async () => {
-      const storage = await chromeApi.getStorage(['blockedCount']);
-      if (storage.blockedCount !== undefined) setBlockedCount(storage.blockedCount);
-    }, 5000);
-    return () => clearInterval(poll);
-  }, [sessionActive]);
+    const handleStorageChange = (changes: any) => {
+      if (changes.blockedCount) setBlockedCount(changes.blockedCount.newValue);
+      if (changes.sessionActive) setSessionActive(changes.sessionActive.newValue);
+      if (changes.sessionJustCompleted) setSessionJustCompleted(changes.sessionJustCompleted.newValue);
+    };
+
+    chrome.storage.onChanged.addListener(handleStorageChange);
+    return () => chrome.storage.onChanged.removeListener(handleStorageChange);
+  }, []);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
