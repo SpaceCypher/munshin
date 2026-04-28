@@ -117,39 +117,40 @@ export default function InterceptorPage() {
   return (
     <div className="min-h-screen bg-[#3D2B1F]/55 flex items-center justify-center p-6 selection:bg-[#E8A96A20] selection:text-[#C8834A]">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        initial={{ opacity: 0, scale: 0.98, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-lg bg-[rgba(251,248,243,0.88)] backdrop-blur-[16px] rounded-[18px] p-[28px] border border-[rgba(200,160,120,0.30)] flex flex-col items-center text-center shadow-2xl"
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-lg bg-[rgba(251,248,243,0.92)] backdrop-blur-[20px] rounded-[24px] p-[32px] border border-[rgba(200,160,120,0.35)] flex flex-col items-center text-center shadow-[0_20px_50px_rgba(61,43,31,0.15)]"
       >
-        <div className="bg-[rgba(232,169,106,0.20)] text-[#7A4F2D] px-3 py-1.5 rounded-[20px] text-[11px] font-medium mb-6 inline-flex items-center gap-1.5">
+        <div className="bg-[rgba(232,169,106,0.15)] text-[#7A4F2D] px-3.5 py-1.5 rounded-[20px] text-[11px] font-semibold mb-8 inline-flex items-center gap-2 tracking-wide uppercase">
           <ShieldAlert className="w-3.5 h-3.5" />
           {elapsedLabel || 'Deep work session active'}
         </div>
 
-        <h1 className="text-[32px] font-semibold text-[#3D2B1F] tracking-tight mb-2">
+        <h1 className="text-[36px] font-bold text-[#3D2B1F] tracking-tight mb-3">
           {blockedDomain}
         </h1>
-        <p className="text-[16px] text-[#8C7A6B] mb-2">
+        <p className="text-[17px] text-[#8C7A6B] font-medium mb-3">
           is outside your session workspace.
         </p>
-        <p className="text-[10px] text-[#B5A090] mb-10 bg-[#F0E9DC] px-2 py-1 rounded-[6px]">
-          Part of your custom blocklist
+        <p className="text-[10px] text-[#C8834A] font-bold mb-12 bg-[#C8834A]/10 px-3 py-1.5 rounded-[8px] tracking-wider uppercase">
+          Intentional Block Active
         </p>
 
-        <div className="mb-10 flex flex-col items-center">
-          <div className="text-[48px] font-semibold text-[#C8834A] tracking-tighter leading-none mb-3">
+        <div className="mb-12 flex flex-col items-center">
+          <div className="text-[56px] font-bold text-[#C8834A] tracking-tighter leading-none mb-4">
             {timeLeft !== null ? formatTime(timeLeft) : '–:––'}
           </div>
-          <div className="text-[12px] text-[#B5A090] uppercase tracking-widest font-medium">
+          <div className="text-[11px] text-[#B5A090] uppercase tracking-[0.2em] font-bold">
             until your session ends
           </div>
         </div>
 
-        <p className="text-[14px] text-[#B5A090] italic mb-8">
+        <p className="text-[15px] text-[#8C7A6B] italic mb-10 leading-relaxed max-w-xs">
           &ldquo;Are you stuck, or just bored?&rdquo;
         </p>
 
-        <p className="text-[11px] text-[#B5A090]">Close this tab to go back to your workspace.</p>
+        <p className="text-[12px] text-[#B5A090] font-medium opacity-80">Close this tab to return to focus.</p>
       </motion.div>
     </div>
   );
