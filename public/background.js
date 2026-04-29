@@ -1,5 +1,11 @@
-// Munshin Background Service Worker
+/**
+ * Munshin Background Service Worker
+ * Handles session lifecycle, tab management, and declarative blocking rules.
+ */
 
+/**
+ * Initializes default storage state on extension installation.
+ */
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.local.set({
     sessionActive: false,
@@ -23,7 +29,9 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.action.setBadgeText({ text: '' });
 });
 
-// ── Crash Recovery: check for orphaned session on browser startup ──
+/**
+ * Handles browser startup recovery for orphaned sessions.
+ */
 chrome.runtime.onStartup.addListener(async () => {
   const { sessionActive, savedTabs, startTime } = await chrome.storage.local.get(['sessionActive', 'savedTabs', 'startTime']);
   if (sessionActive && savedTabs && savedTabs.length > 0) {
@@ -39,6 +47,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 });
 
+/**
+ * Tears down the active focus session, restores tabs, and records history.
+ * @param {boolean} natural - Whether the session ended naturally via timer.
+ */
 async function completeSession(natural = true) {
   const { savedTabs, durationMinutes, blockedCount, startTime, sessionHistory } = await chrome.storage.local.get([
     'savedTabs', 'durationMinutes', 'blockedCount', 'startTime', 'sessionHistory'
@@ -162,6 +174,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 // ── Start Session ──
+/**
+ * Initializes a new focus session.
+ * @param {number[]} tabsToKeepIds - Array of tab IDs to remain open.
+ * @param {number} durationMinutes - Session length in minutes.
+ * @returns {Promise<{success: boolean}>}
+ */
 async function startSession(tabsToKeepIds, durationMinutes) {
   const allTabs = await chrome.tabs.query({ currentWindow: true });
   const tabsToSave = allTabs.filter(t => !tabsToKeepIds.includes(t.id));
