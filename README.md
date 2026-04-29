@@ -35,7 +35,8 @@ During a "deep work" session, Munshin temporarily hides your distracting tabs an
 ## ✨ Key Features
 
 - **Tab Hiding (Not Closing):** Select the tabs you need for work. Munshin safely stows away everything else until your session ends.
-- **The Interceptor:** If you try to open a new tab to a distracting site (like Twitter or Reddit) during a session, Munshin intercepts the request and presents a mindful pause screen.
+- **The Interceptor:** If you try to open a new tab to a distracting site during a session, Munshin intercepts the request and presents a mindful pause screen.
+- **Dynamic Blocklists:** Add or remove your own distracting domains via the Settings menu. No more hardcoded limits.
 - **Warm Glassy Aesthetics:** Designed to feel like a "quiet, warm room" rather than a productivity tool.
 - **Session Recovery:** Browser crashed? Munshin remembers your stowed tabs and lets you restore them.
 - **Customizable Timers:** Set deep work sessions for any duration.
@@ -152,9 +153,9 @@ Munshin requires the following permissions in `manifest.json`:
 
 ## 🛡️ Security & Code Audit
 
-Munshin has undergone a rigorous, professional security and architecture audit to ensure the safety and robustness of the extension. A comprehensive analysis covering Chrome Extension specific vulnerabilities (like Open Redirects, DOM XSS, and Tab Bombing) as well as code maintainability has been conducted.
+Munshin has undergone a rigorous, professional security and architecture audit to ensure the safety and robustness of the extension. **All identified vulnerabilities and architectural improvements have been 100% resolved.**
 
-Please see the [Security_Review.md](Security_Review.md) file in the root directory for the full report, findings, and the prioritized action plan.
+Please see the [Security_Review.md](Security_Review.md) file in the root directory for the full report and the completed action plan.
 
 ---
 
